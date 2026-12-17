@@ -52,6 +52,14 @@ jobs:
           fi
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Compile VOID CITY for GitHub Pages
+        run: |
+          mkdir -p "$RUNNER_TEMP/void-city-build"
+          cp -R void-city/. "$RUNNER_TEMP/void-city-build/"
+          cd "$RUNNER_TEMP/void-city-build"
+          npm install --no-audit --no-fund
+          npm run build
+          cp -R dist/. "$GITHUB_WORKSPACE/void-city/"
       - name: Upload all static websites
         uses: actions/upload-pages-artifact@v4
         with:
