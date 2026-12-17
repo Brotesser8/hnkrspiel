@@ -33,7 +33,7 @@ The Poki developer dashboard and Inspector must be used for final platform QA an
 
 ## Tech and implementation
 
-- Vite, ECMAScript modules, Three.js WebGL.
+- Vite, ECMAScript modules, Three.js WebGL 2, with a Canvas 2D software renderer that projects the same 3D scene if GPU rendering is unavailable.
 - Seeded procedurally assembled low-poly city; geometry reuse, simple lighting, color materials and pooled particles.
 - Generated Web Audio oscillator effects and optional ambient procedural music.
 - Accelerated attraction, sink-and-shrink animation, camera easing, responsive HUD and touch joystick feedback.

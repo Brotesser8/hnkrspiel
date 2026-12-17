@@ -29,7 +29,7 @@ function windows(group,w,h,d,rand){
   }
 }
 export class City {
- constructor(scene,seed=7343,quality='high') {this.scene=scene;this.root=new THREE.Group();scene.add(this.root);this.rand=rnd(seed);this.items=[];this.decor=[];this.bounds=105;this.quality=quality;this.create();}
+ constructor(scene,seed=7343,quality='high') {this.scene=scene;this.root=new THREE.Group();this.root.name='CityTerrain';scene.add(this.root);this.rand=rnd(seed);this.items=[];this.decor=[];this.bounds=105;this.quality=quality;this.create();}
  create(){const r=this.rand;const ground=mesh(this.root,GEO.cube,M.ground,0,-.5,0,226,1,226);ground.receiveShadow=true;
  for(let i=-5;i<=5;i++){const p=i*20;mesh(this.root,GEO.cube,M.road,p,.012,0,7.1,.035,216);mesh(this.root,GEO.cube,M.road,0,.014,p,216,.035,7.1);for(let j=-5;j<=5;j++){const q=j*20;if(Math.abs(p)<103){mesh(this.root,GEO.cube,M.line,p,.043,q+6.2,.22,.01,2.8);mesh(this.root,GEO.cube,M.line,q+6.2,.045,p,2.8,.01,.22);}}}
  for(let gx=-5;gx<=4;gx++)for(let gz=-5;gz<=4;gz++){const x=gx*20+10,z=gz*20+10;const park=r()<.15;mesh(this.root,GEO.cube,park?M.park:materials[(r()*materials.length)|0],x,.026,z,12.5,.04,12.5);

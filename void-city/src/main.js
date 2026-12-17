@@ -3,15 +3,16 @@ import {City,makeParticles} from './world.js';
 import {Platform} from './poki.js';
 import {Soundscape} from './audio.js';
 import {MODES,SKINS,UPGRADES,loadSave,storeSave,purchaseSkin,purchaseUpgrade,upgradeCost,radiusForMass,scoreForObject,rankForScore,clamp} from './gameplay.js';
+import {createRenderer} from './software-renderer.js';
 import './style.css';
 
 const $=s=>document.querySelector(s);const fmt=n=>Math.floor(n).toLocaleString('en-US');const save=loadSave();const sdk=new Platform();const audio=new Soundscape(save.settings);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xc9dcf8);scene.fog=new THREE.FogExp2(0xc9dcf8,.005);
-const camera=new THREE.PerspectiveCamera(52,1,.1,700);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;$('#scene').append(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(52,1,.1,700);const renderer=createRenderer(THREE);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;$('#scene').append(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xf4f6ff,0x9ba9d9,2.1));const sun=new THREE.DirectionalLight(0xfff5dd,2.6);sun.position.set(-45,85,45);scene.add(sun);
 const THREE_PI=2*Math.PI;
-const chooseQuality=()=>save.settings.quality==='low'||(save.settings.quality==='auto'&&(matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4))?'low':'high';let quality=chooseQuality();let city=new City(scene,7343,quality);const particles=makeParticles(scene);
-const hole=new THREE.Group();scene.add(hole);
+const chooseQuality=()=>renderer.isSoftwareRenderer?'low':save.settings.quality==='low'||(save.settings.quality==='auto'&&(matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4))?'low':'high';let quality=chooseQuality();let city=new City(scene,7343,quality);const particles=makeParticles(scene);
+const hole=new THREE.Group();hole.name='PlayerVoid';scene.add(hole);
 const dark=new THREE.MeshBasicMaterial({color:0x05040f,side:THREE.DoubleSide});const rimMat=new THREE.MeshBasicMaterial({color:SKINS[0].color,side:THREE.DoubleSide});const rimGlow=new THREE.MeshBasicMaterial({color:SKINS[0].accent,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false});const disk=new THREE.Mesh(new THREE.CircleGeometry(1,64),dark);disk.rotation.x=-Math.PI/2;disk.position.y=.085;hole.add(disk);const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.075,9,88),rimMat);ring.rotation.x=Math.PI/2;ring.position.y=.12;hole.add(ring);const glow=new THREE.Mesh(new THREE.TorusGeometry(1.13,.16,8,88),rimGlow);glow.rotation.x=Math.PI/2;glow.position.y=.105;hole.add(glow);const dashMaterial=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8});const orbit=[];for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.065,5,4),dashMaterial);m.position.y=.14;hole.add(m);orbit.push(m);}
 function applySkin(){const s=SKINS.find(s=>s.id===save.selected)||SKINS[0];rimMat.color.setHex(s.color);rimGlow.color.setHex(s.accent);}
 applySkin();
