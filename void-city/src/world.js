@@ -25,7 +25,6 @@ function windows(group,w,h,d,rand){
     const batch=new THREE.InstancedMesh(GEO.cube,mat,instances.length);
     for(let i=0;i<instances.length;i++)batch.setMatrixAt(i,instances[i]);
     batch.instanceMatrix.needsUpdate=true;
-    batch.frustumCulled=false;
     group.add(batch);
   }
 }
