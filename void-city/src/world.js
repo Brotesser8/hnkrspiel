@@ -6,7 +6,29 @@ const M={ground:new THREE.MeshLambertMaterial({color:0xeeeaf6}),road:new THREE.M
 const materials=C.map(color=>new THREE.MeshLambertMaterial({color,flatShading:true}));
 const GEO={cube:new THREE.BoxGeometry(1,1,1),cone:new THREE.ConeGeometry(1,1,6),cylinder:new THREE.CylinderGeometry(1,1,1,7),sphere:new THREE.IcosahedronGeometry(1,0),torus:new THREE.TorusGeometry(1,.12,6,24),plane:new THREE.PlaneGeometry(1,1)};
 function mesh(parent,geo,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;}
-function windows(group,w,h,d,rand){const floors=Math.min(12,Math.floor(h/1.7));for(let i=0;i<floors;i++){const y=-h/2+1.2+i*(h-1.6)/floors;for(const side of [-1,1]){for(let k=-1;k<=1;k++){const ww=mesh(group,GEO.cube,rand()>.35?M.window:M.glass,k*w*.23,y,side*(d/2+.015),w*.13,.35,.02);ww.material=rand()>.25?M.window:M.glass;}}}}
+function windows(group,w,h,d,rand){
+  const floors=Math.min(12,Math.floor(h/1.7));
+  if(!floors)return;
+  const lit=[],dim=[];
+  const dummy=new THREE.Object3D();
+  for(let i=0;i<floors;i++){
+    const y=-h/2+1.2+i*(h-1.6)/floors;
+    for(const side of [-1,1])for(let k=-1;k<=1;k++){
+      dummy.position.set(k*w*.23,y,side*(d/2+.015));
+      dummy.scale.set(w*.13,.35,.02);
+      dummy.updateMatrix();
+      (rand()>.35?lit:dim).push(dummy.matrix.clone());
+    }
+  }
+  for(const [mat,instances] of [[M.window,lit],[M.glass,dim]]){
+    if(!instances.length)continue;
+    const batch=new THREE.InstancedMesh(GEO.cube,mat,instances.length);
+    for(let i=0;i<instances.length;i++)batch.setMatrixAt(i,instances[i]);
+    batch.instanceMatrix.needsUpdate=true;
+    batch.frustumCulled=false;
+    group.add(batch);
+  }
+}
 export class City {
  constructor(scene,seed=7343,quality='high') {this.scene=scene;this.root=new THREE.Group();scene.add(this.root);this.rand=rnd(seed);this.items=[];this.decor=[];this.bounds=105;this.quality=quality;this.create();}
  create(){const r=this.rand;const ground=mesh(this.root,GEO.cube,M.ground,0,-.5,0,226,1,226);ground.receiveShadow=true;
@@ -25,6 +47,6 @@ export class City {
  building(x,z,w,h,d){const group=new THREE.Group();const mat=materials[(this.rand()*materials.length)|0];mesh(group,GEO.cube,mat,0,h/2,0,w,h,d);if(this.quality!=='low')windows(group,w,h,d,this.rand);mesh(group,GEO.cube,M.glass,0,h+.28,0,w*.76,.45,d*.76);if(h>19)mesh(group,GEO.cylinder,M.window,0,h+1.2,0,.1,2,.1);this.addItem(group,x,z,Math.hypot(w,d)*.53,Math.max(8,Math.round(w*d*h*.075)),'building',mat.color.getHex());}
  powerup(x,z,type){const group=new THREE.Group();const colors=[0x6cfff0,0xffd76f,0xee8aff];const mat=new THREE.MeshBasicMaterial({color:colors[type]});const orb=mesh(group,GEO.sphere,mat,0,1.5,0,.67,.67,.67);mesh(group,GEO.torus,mat,0,1.5,0,.93,.93,.93).rotation.x=Math.PI/2;const item=this.addItem(group,x,z,.8,0,'power',colors[type]);item.power=type;item.orb=orb;}
  nearby(x,z,reach){return this.items.filter(o=>o.alive&&Math.abs(o.x-x)<reach+o.radius&&Math.abs(o.z-z)<reach+o.radius);}
- dispose(){this.scene.remove(this.root);this.root.clear();this.items=[];}
+ dispose(){this.root.traverse(o=>{if(o.isInstancedMesh&&o.dispose)o.dispose();});this.scene.remove(this.root);this.root.clear();this.items=[];}
 }
 export function makeParticles(scene){const pool=[];const geo=new THREE.IcosahedronGeometry(.16,0);for(let i=0;i<130;i++){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));m.visible=false;scene.add(m);pool.push({mesh:m,life:0,vel:new THREE.Vector3()});}return {burst(x,z,color,count=10){let made=0;for(const p of pool){if(p.life>0)continue;p.life=.4+Math.random()*.5;p.mesh.visible=true;p.mesh.material.color.setHex(color);p.mesh.material.opacity=.95;p.mesh.position.set(x,Math.random()*.9+.2,z);p.mesh.scale.setScalar(.7+Math.random());p.vel.set((Math.random()-.5)*9,3+Math.random()*5,(Math.random()-.5)*9);if(++made>=count)break;}},update(dt){for(const p of pool){if(p.life<=0)continue;p.life-=dt;p.mesh.position.addScaledVector(p.vel,dt);p.vel.y-=15*dt;p.mesh.material.opacity=clamp(p.life*1.6,0,1);if(p.life<=0)p.mesh.visible=false;}}};}
