@@ -19,7 +19,7 @@ WASD or arrow keys move. Hold and drag with a mouse, finger, or stylus to steer;
 
 - **Classic:** 120 seconds, maximize score.
 - **Endless:** unlimited time; finish the run via the pause menu to bank coins.
-- **Speedrun:** 90 seconds, faster scoring opportunities.
+- **Speedrun:** destroy 10 towers inside 90 seconds. Movement is 20% faster, score is multiplied 1.5×, and remaining seconds become a completion bonus.
 
 ## Poki packaging
 
