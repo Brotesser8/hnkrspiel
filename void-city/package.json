@@ -1,1 +1,19 @@
-{"name":"void-city","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview --host 0.0.0.0","test":"node --test tests/*.test.js"},"dependencies":{"three":"^0.181.0"},"devDependencies":{"vite":"^7.2.0"}}
+{
+  "name": "void-city",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --open /game.html",
+    "build": "vite build && node scripts/finalize-build.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test tests/*.test.js",
+    "publish:static": "npm run build && node scripts/publish-static.mjs"
+  },
+  "dependencies": {
+    "three": "^0.181.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.0"
+  }
+}

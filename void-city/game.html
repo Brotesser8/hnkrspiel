@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"/><meta name="theme-color" content="#101128"/><meta name="description" content="VOID CITY — turn a neon city into your playground. Grow the void, chase massive combos and swallow skyscrapers."/><title>VOID CITY — Eat the City</title><link rel="icon" type="image/svg+xml" href="./favicon.svg"/><style>
+#startup{position:fixed;inset:0;z-index:1000;background:#14152d;color:#f4f4ff;display:grid;place-items:center;font:16px system-ui,sans-serif;text-align:center;padding:24px}
+#startup[hidden]{display:none}#startup strong{display:block;font-size:clamp(36px,9vw,76px);letter-spacing:-.06em;line-height:1;color:#a6f5ea;margin-bottom:16px}#startup p{max-width:360px;color:#c6c7e2;line-height:1.5;margin:0 auto 16px}#startup button{font:700 15px system-ui;border:0;border-radius:12px;padding:12px 24px;background:#a6f5ea;color:#14152d;cursor:pointer}
+</style></head><body data-screen="menu"><div id="app"><div id="scene"></div><div id="ui"></div></div><div id="startup" role="status" aria-live="polite"><div><strong>VOID CITY</strong><p id="startup-message">Loading the city…</p><button id="startup-retry" type="button" hidden>Retry</button><noscript><p>Enable JavaScript to play VOID CITY.</p></noscript></div></div>
+<script>
+(function(){
+  var ui=document.getElementById('ui'), splash=document.getElementById('startup'), message=document.getElementById('startup-message'), retry=document.getElementById('startup-retry');
+  function ready(){if(ui.childElementCount){splash.hidden=true;return true;}return false;}
+  function fail(){if(ready())return;message.textContent='The game couldn’t start. Refresh the page, or try a browser with WebGL 2 and hardware acceleration enabled.';retry.hidden=false;}
+  retry.addEventListener('click',function(){location.reload();});
+  new MutationObserver(ready).observe(ui,{childList:true});
+  window.addEventListener('error',function(event){if(event instanceof ErrorEvent || event.target && event.target.tagName==='SCRIPT')fail();},true);
+  window.addEventListener('unhandledrejection',fail);
+  setTimeout(function(){if(!ready()){message.textContent='The city is taking longer than expected to load.';retry.hidden=false;}},15000);
+})();
+</script><script type="module" src="./src/main.js"></script></body></html>

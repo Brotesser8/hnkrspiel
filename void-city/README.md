@@ -9,7 +9,11 @@ npm install
 npm run dev
 ```
 
-Navigate to the local address printed by Vite. `npm run build` generates the self-contained static application in `dist/` (all runtime game resources except the optional platform SDK are included). Serve `dist/` over HTTP(S). `npm test` runs deterministic gameplay and save-system tests.
+Open `/game.html` at the local address printed by Vite. The repository's root `index.html` is the compiled standalone page served by GitHub Pages; edit `game.html` and `src/` instead. `npm run build` generates the self-contained static application in `dist/` (all runtime game resources except the optional platform SDK are included). Serve `dist/` over HTTP(S). `npm test` runs deterministic gameplay and save-system tests.
+
+## Publishing updates to GitHub Pages
+
+Run `npm run publish:static` after changing the game, then commit the generated root `index.html`, `assets/` and `favicon.svg` along with your source changes. This keeps direct branch-based Pages hosting working even if the Actions-built deployment is replaced by a normal branch deployment. The existing Pages workflow can still build and publish the application automatically. Do not use the Poki variant for the checked-in static release.
 
 ## Controls
 
